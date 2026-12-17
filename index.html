@@ -1,1252 +1,451 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>VolleyJump - Vertical Jump & Peak Height Tracker</title>
-  <!-- Google Fonts & Tailwind CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="JumpTracker">
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            volley: {
-              orange: '#FF6B00',
-              yellow: '#FFB800',
-              blue: '#0EA5E9',
-              dark: '#0B0F19',
-              card: '#131B2E',
-              border: '#1F293D',
-              accent: '#38BDF8'
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    body {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      background-color: #0B0F19;
-      color: #F3F4F6;
-      overflow-x: hidden;
-    }
-    input, textarea, button, select {
-      font-size: 16px !important;
-    }
-    ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0B0F19;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1F293D;
-      border-radius: 9999px;
-    }
-    .glow-orange {
-      box-shadow: 0 0 20px -3px rgba(255, 107, 0, 0.35);
-    }
-    .glow-blue {
-      box-shadow: 0 0 20px -3px rgba(14, 165, 233, 0.35);
-    }
-    .pb-safe {
-      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 16px));
-    }
-    .bottom-safe {
-      bottom: calc(1.75rem + env(safe-area-inset-bottom, 12px));
-    }
-  </style>
+<meta charset="utf-8">
+<title>Tracker salto</title>
+<meta name="claude:search" content="Tracker del salto verticale per la pallavolo: inserisci l'altezza toccata nel salto e la pagina calcola l'elevazione rispetto all'altezza da fermo, salvando ogni tentativo. Mostra i record in una griglia, un grafico animato dei progressi e l'elenco di tutte le sessioni. Grafica sportiva blu con un atleta animato che salta verso un'asta graduata. Simile a un diario di allenamento o a un registro di vertical jump.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3fe0">
+<meta name="apple-mobile-web-app-title" content="Tracker salto">
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070b24);--ink:light-dark(#0b1230,#eef1ff);--mute:light-dark(#4a5275,#a9b0d6);
+--surf:light-dark(#f1f3fb,#10173d);--line:light-dark(#dfe3f3,#1f2858);
+--blue:#1b3fe0;--blue2:#0f2bb0;--A:#ff6a2b;--B:#e8336f;--C:#ffcf1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-stretch:72%;font-weight:850;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,7vw,38px)}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--C);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;font-stretch:72%;font-weight:850;font-size:20px;white-space:nowrap;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:11px;display:block}
+.add{height:46px;padding:0 16px 0 12px;border-radius:15px;background:#fff;color:var(--blue);font-weight:850;font-size:16px;display:flex;align-items:center;gap:6px;box-shadow:0 0 0 0 #ffffff80;animation:pulse 2.6s infinite}
+.add svg{width:22px;height:22px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffffff90}70%{box-shadow:0 0 0 12px #ffffff00}100%{box-shadow:0 0 0 0 #ffffff00}}
+.hero{background:var(--blue);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-top:20px}
+.hero .k{color:#cdd6ff;font-size:15px;margin:0}
+.big{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:4px}
+.big b{font-stretch:62%;font-weight:900;font-size:clamp(64px,19vw,96px);line-height:.9;display:block}
+.big small{display:block;color:#cdd6ff;font-size:14px}
+.big .el{background:var(--A);color:#0b1230;border-radius:18px;padding:8px 14px 10px}
+.big .el b{font-size:clamp(36px,10vw,52px)}
+.big .el small{color:#0b1230;opacity:.75}
+.hero .scene{margin-bottom:-2px}
+.hero .scene svg{display:block;width:100%;height:auto;max-height:330px}
+.reach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:#cdd6ff;font-size:15px}
+.reach button{height:40px;padding:0 12px;border-radius:12px;background:#ffffff1f;color:#fff;font-weight:700;font-size:15px}
+section{padding-top:30px}
+.lbl{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--surf);border-radius:20px;padding:14px 15px;position:relative;overflow:hidden;animation:up .5s both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}.card:nth-child(6){animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card span{font-size:14px;color:var(--mute);display:block}
+.card b{display:block;font-stretch:62%;font-weight:900;font-size:clamp(38px,10vw,48px);line-height:1;margin-top:4px}
+.card b small{font-size:20px;font-stretch:80%;margin-left:2px}
+.card p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.card.hl{background:var(--A);color:#0b1230}.card.hl span,.card.hl p{color:#0b1230b3}
+.card.hl2{background:var(--C);color:#0b1230}.card.hl2 span,.card.hl2 p{color:#0b1230b3}
+.up{color:#0a8f4e;font-weight:800}.card.hl .up,.card.hl2 .up{color:#0b1230}
+.chartbox{background:var(--surf);border-radius:22px;padding:14px 10px 8px}
+.seg{display:inline-flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{height:40px;padding:0 14px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 4px 8px}
+#chart{display:block;width:100%;height:240px;overflow:visible}
+#chart .ln{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .15s ease-out forwards}
+#chart .area{opacity:0;animation:fade .8s .7s forwards}
+#chart .pt{transition:r .15s;cursor:pointer}
+#chart text{font:13px "Archivo",system-ui,sans-serif;fill:var(--mute)}
+#chart .tl{font-weight:800;fill:var(--ink)}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}
+.tip{min-height:24px;font-size:14px;color:var(--mute);padding:4px 6px 0}
+.tip b{color:var(--ink)}
+.sess{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sess>li{background:var(--surf);border-radius:20px;padding:14px;animation:up .45s both}
+.sh{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center}
+.day{width:58px;height:58px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;text-align:center;line-height:1}
+.day b{font-stretch:62%;font-weight:900;font-size:26px;display:block}
+.day small{font-size:12px;text-transform:lowercase}
+.sh h3{font-size:20px;font-stretch:80%}
+.sh p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.sh .best{font-stretch:62%;font-weight:900;font-size:30px;text-align:right;line-height:1}
+.sh .best small{display:block;font-size:13px;font-stretch:100%;font-weight:700;color:var(--A)}
+.tries{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.try{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:14px}
+.try.top{background:var(--A);color:#0b1230}
+.try i{font-style:normal;font-size:12px;padding:2px 6px;border-radius:7px;background:var(--surf);color:var(--mute)}
+.try.top i{background:#ffffff70;color:#0b1230}
+.try button{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:inherit;opacity:.6}
+.try button svg{width:14px;height:14px}
+.try button.sure{background:var(--B);color:#fff;opacity:1;width:auto;padding:0 8px;font-size:13px}
+.note{margin:10px 0 0;font-size:15px}
+.empty{background:var(--surf);border-radius:22px;padding:24px;text-align:center}
+.empty p{color:var(--mute)}
+.btn{height:54px;border-radius:16px;font-weight:850;font-size:17px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.sec{background:var(--surf)}
+footer{color:var(--mute);font-size:13px;padding:34px 0 24px}
+/* sheet */
+.back{position:fixed;inset:0;background:#02051acc;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.back.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet.open{transform:none}
+.sheet .inner{max-width:640px;margin:0 auto;padding:0 18px}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:10px auto 0}
+.shd{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.x{width:44px;height:44px;border-radius:14px;background:var(--surf);display:grid;place-items:center}
+.x svg{width:20px;height:20px}
+.meter{margin-top:14px;background:var(--blue);color:#fff;border-radius:22px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:stretch}
+.meter label{font-size:14px;color:#cdd6ff;display:block}
+.tin{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tin input{width:100%;background:transparent;border:0;border-bottom:3px solid #ffffff55;color:#fff;font:900 54px/1 "Archivo",system-ui,sans-serif;font-stretch:62%;padding:2px 0;text-align:left}
+.tin input:focus{outline:none;border-bottom-color:var(--C)}
+.tin span{font-stretch:72%;font-weight:850;font-size:24px}
+.pm{display:flex;gap:8px;margin-top:12px}
+.pm button{flex:1;height:48px;border-radius:14px;background:#ffffff22;color:#fff;font-weight:850;font-size:18px}
+.elv{margin-top:12px;font-size:16px}
+.elv b{font-stretch:62%;font-weight:900;font-size:34px;color:var(--C)}
+.gauge{border-radius:16px;background:#ffffff1a;position:relative;overflow:hidden;min-height:160px}
+.gauge i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--C),var(--A));border-radius:16px;transition:height .25s}
+.gauge em{position:absolute;left:0;right:0;border-top:2px dashed #fff;font-style:normal;font-size:12px;text-align:center}
+input[type=range]{width:100%;margin-top:14px;accent-color:var(--C);height:28px}
+.f{margin-top:16px}
+.f>label,.f>span{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.f input[type=date],.f input[type=text],.f textarea{width:100%;height:50px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.f textarea{height:80px;padding:10px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.typ{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.typ button{height:52px;border-radius:14px;background:var(--surf);font-weight:800;border:2px solid transparent}
+.typ button.on{border-color:var(--ink);background:var(--bg)}
+.typ button i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--B);font-size:14px;min-height:20px;margin-top:8px}
+.save{width:100%;margin-top:18px}
+/* toast + burst */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:60;background:#0b1230;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px #0006;transition:transform .3s cubic-bezier(.2,.8,.2,1);width:max-content;max-width:calc(100% - 24px)}
+.toast.on{transform:translate(-50%,0)}
+.toast.rec{background:var(--A);color:#0b1230}
+.toast button{height:44px;padding:0 12px;border-radius:12px;background:#ffffff26;font-weight:800;white-space:nowrap}
+.toast.rec button{background:#0b123022}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:70}
+#burst i{position:absolute;width:10px;height:14px;border-radius:3px;animation:fly 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(min-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:end}.hero .txt{padding-bottom:34px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#chart .ln{stroke-dashoffset:0}#chart .area{opacity:1}}
+</style>
 </head>
-<body class="min-h-screen bg-volley-dark text-slate-100 flex flex-col font-sans pb-safe selection:bg-volley-orange selection:text-white">
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="icon-180.png" alt="" width="38" height="38">Tracker salto</a>
+  <button class="add" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuovo salto</button>
+</div></header>
 
-  <!-- TOP APP BAR -->
-  <header class="sticky top-0 z-40 bg-volley-dark/85 backdrop-blur-md border-b border-volley-border px-4 py-3.5 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-volley-orange via-amber-500 to-volley-yellow flex items-center justify-center shadow-lg shadow-orange-500/20 text-white">
-        <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
-      </div>
+<div class="hero"><div class="wrap">
+  <div class="txt">
+    <p class="k" id="hK">Il tuo record di tocco</p>
+    <div class="big"><div><b id="hBest">—</b><small id="hBestS">Registra il primo salto</small></div><div class="el"><b id="hEl">—</b><small>elevazione</small></div></div>
+    <div class="reach">Da fermo arrivi a <b id="hReach">2,20 m</b><button id="reachBtn">Modifica</button></div>
+  </div>
+  <div class="scene"><svg id="scene" viewBox="0 0 360 300" aria-label="Atleta che salta verso l'asta graduata"></svg></div>
+</div></div>
+
+<main class="wrap">
+  <section><p class="lbl">Migliori risultati</p><div class="grid" id="grid"></div></section>
+  <section>
+    <div class="chartbox">
+      <div class="chead"><h3>Progressi</h3><div class="seg" role="group" aria-label="Metrica"><button data-m="el" class="on">Elevazione</button><button data-m="touch">Tocco</button></div></div>
+      <svg id="chart" role="img" aria-label="Grafico dei progressi"></svg>
+      <div class="tip" id="tip">Tocca un punto per i dettagli.</div>
+    </div>
+  </section>
+  <section><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2>Sessioni</h2><span class="lbl" id="sCount" style="margin:0"></span></div><div id="list" style="margin-top:14px"></div></section>
+  <footer><span id="sync">Caricamento dei salti…</span> Elevazione = altezza toccata − altezza da fermo. <a href="https://claude.ai/artifact/H1jtwijYVc1hq1rUUkKSJ6">Apri il piano di allenamento</a>.</footer>
+</main>
+
+<div class="back" id="back"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div class="inner">
+  <div class="shd"><h2 id="shT">Nuovo salto</h2><button class="x" id="xBtn" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form id="form" autocomplete="off">
+    <div class="meter">
       <div>
-        <h1 class="font-extrabold text-base tracking-tight leading-tight flex items-center gap-1.5 text-white">
-          VOLLEY<span class="text-volley-orange">JUMP</span>
-          <span class="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">PRO</span>
-        </h1>
-        <p class="text-xs text-slate-400">Punto Massimo & Elevazione</p>
+        <label for="touch">Altezza toccata</label>
+        <div class="tin"><input id="touch" name="touch" inputmode="decimal" value="2,45" aria-describedby="elvTxt"><span>m</span></div>
+        <div class="pm"><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button></div>
+        <div class="elv" id="elvTxt">Elevazione <b id="elv">25</b> cm</div>
       </div>
+      <div class="gauge" aria-hidden="true"><i id="gFill"></i><em id="gRec" style="display:none">rec</em></div>
     </div>
-
-    <div class="flex items-center gap-1.5">
-      <button onclick="openDataModal()" title="Gestione Dati Backup" class="p-2.5 rounded-xl bg-volley-card hover:bg-slate-800 border border-volley-border text-slate-300 hover:text-white transition active:scale-95">
-        <i data-lucide="database" class="w-4 h-4"></i>
-      </button>
-      <button onclick="openEntryModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-volley-orange to-amber-500 text-white font-semibold text-xs flex items-center gap-1.5 glow-orange active:scale-95 transition">
-        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-        <span>Nuovo Salto</span>
-      </button>
+    <input type="range" id="touchR" min="200" max="340" step="1" value="245" aria-label="Altezza toccata in centimetri">
+    <div class="warn" id="warn"></div>
+    <div class="f"><span>Tipo di salto</span><div class="typ" id="typ"><button type="button" data-t="fermo" class="on"><i style="background:var(--blue)"></i>Da fermo</button><button type="button" data-t="rincorsa"><i style="background:var(--A)"></i>Con rincorsa</button></div></div>
+    <div class="two">
+      <div class="f"><label for="jdate">Data</label><input type="date" id="jdate" name="jdate"></div>
+      <div class="f"><label for="jreach">Da fermo (m)</label><input type="text" id="jreach" name="jreach" inputmode="decimal" value="2,20"></div>
     </div>
-  </header>
-
-  <!-- MAIN CONTAINER -->
-  <main class="w-full max-w-xl mx-auto px-4 pt-5 space-y-6">
-
-    <!-- HERO / BANNER INSIGHT -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-volley-card via-slate-900 to-[#10192e] border border-volley-border p-5">
-      <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-volley-orange/10 blur-2xl pointer-events-none"></div>
-      <div class="absolute -left-6 -top-6 w-32 h-32 rounded-full bg-sky-500/10 blur-2xl pointer-events-none"></div>
-      
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-volley-orange">Obiettivo Aereo</span>
-          <h2 class="text-lg font-bold text-white mt-0.5">Stacco & Tocco a Rete</h2>
-          <p class="text-xs text-slate-400 mt-1 max-w-[260px]">Monitora sia l'elevazione pura (cm) sia il punto d'impatto massimo da terra (metri).</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-amber-400">
-          <i data-lucide="arrow-up-circle" class="w-6 h-6"></i>
-        </div>
-      </div>
-
-      <div class="mt-4 pt-3.5 border-t border-volley-border/70 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-2 text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="quickProgressSummary">Caricamento progressi...</span>
-        </div>
-        <button onclick="scrollToHistory()" class="text-sky-400 hover:text-sky-300 font-semibold text-xs flex items-center gap-1">
-          Diario <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- KPI STATS CARDS -->
-    <div class="grid grid-cols-2 gap-3 sm:gap-4">
-      <!-- PR Approach Spike (Punto Massimo + cm) -->
-      <div class="p-4 rounded-2xl bg-volley-card border border-volley-border relative overflow-hidden group">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">PR Rincorsa</span>
-          <span class="p-1.5 rounded-lg bg-orange-500/10 text-volley-orange border border-orange-500/20">
-            <i data-lucide="flame" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div class="flex items-baseline gap-1">
-          <span id="kpiApproachPeakMeters" class="text-2xl font-black text-white tracking-tight">--</span>
-          <span class="text-xs font-semibold text-volley-orange">m max</span>
-        </div>
-        <p class="text-[11px] text-slate-400 mt-0.5" id="kpiApproachElevation">Elevazione: -- cm</p>
-      </div>
-
-      <!-- PR Standing Block (Punto Massimo + cm) -->
-      <div class="p-4 rounded-2xl bg-volley-card border border-volley-border relative overflow-hidden group">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">PR Da Fermo</span>
-          <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            <i data-lucide="shield" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div class="flex items-baseline gap-1">
-          <span id="kpiStandingPeakMeters" class="text-2xl font-black text-white tracking-tight">--</span>
-          <span class="text-xs font-semibold text-sky-400">m max</span>
-        </div>
-        <p class="text-[11px] text-slate-400 mt-0.5" id="kpiStandingElevation">Elevazione: -- cm</p>
-      </div>
-
-      <!-- Standing Reach -->
-      <div class="p-4 rounded-2xl bg-volley-card border border-volley-border relative overflow-hidden group">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Portata a Terra</span>
-          <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
-            <i data-lucide="user" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div class="flex items-baseline gap-1">
-          <span id="kpiStandingReach" class="text-2xl font-black text-amber-300 tracking-tight">--</span>
-          <span class="text-xs font-semibold text-amber-400">m</span>
-        </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Braccio steso a terra</p>
-      </div>
-
-      <!-- Total Gain from First Test -->
-      <div class="p-4 rounded-2xl bg-volley-card border border-volley-border relative overflow-hidden group">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Progresso Netto</span>
-          <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <i data-lucide="trending-up" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div class="flex items-baseline gap-1">
-          <span id="kpiTotalGain" class="text-2xl font-black text-emerald-400 tracking-tight">--</span>
-          <span class="text-xs font-semibold text-emerald-400">cm</span>
-        </div>
-        <p class="text-[11px] text-slate-400 mt-0.5" id="kpiGainLabel">Dall'inizio</p>
-      </div>
-    </div>
-
-    <!-- PROGRESS CHART CARD -->
-    <div class="w-full max-w-full overflow-hidden rounded-2xl bg-volley-card border border-volley-border p-3 sm:p-4 shadow-xl">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">
-        <div>
-          <div class="flex items-center gap-2">
-            <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-1.5">
-              <i data-lucide="line-chart" class="w-4 h-4 text-volley-orange"></i>
-              Progressione Salto
-            </h3>
-            <span id="chartCountBadge" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 test</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="chartSubtitle">Visualizzazione Elevazione Netta</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
-          <!-- Toggle Metric: CM Elevazione vs METRI Altezza Totale -->
-          <div class="flex items-center bg-slate-900/95 p-0.5 rounded-lg border border-volley-border">
-            <button id="viewElevationBtn" onclick="setChartViewMode('elevation')" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-volley-orange text-white transition">cm Stacco</button>
-            <button id="viewPeakBtn" onclick="setChartViewMode('peak')" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition">m Da Terra</button>
-          </div>
-
-          <!-- Type filter -->
-          <div class="flex items-center bg-slate-900/95 p-0.5 rounded-lg border border-volley-border">
-            <button id="filterAll" onclick="setChartFilter('all')" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-slate-700 text-white transition">Tutti</button>
-            <button id="filterSpike" onclick="setChartFilter('spike')" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition">Rincorsa</button>
-            <button id="filterBlock" onclick="setChartFilter('block')" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition">Fermo</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative w-full max-w-full h-48 sm:h-60 overflow-hidden">
-        <canvas id="jumpProgressChart" class="w-full h-full block"></canvas>
-      </div>
-
-      <div class="mt-2.5 pt-2 border-t border-volley-border/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-400">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-volley-orange"></span>
-            <span>Rincorsa</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-            <span>Fermo</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span>Portata a terra</span>
-          </div>
-        </div>
-        <div class="text-[10.5px] text-slate-400 italic" id="deltaHelper">
-          Diff: <strong class="text-white" id="avgDeltaValue">-- cm</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- LOG & TRAINING DIARY SECTION -->
-    <div id="historySection" class="space-y-3.5 pt-1">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-          </div>
-          <h3 class="font-bold text-base text-white">Diario Sessioni</h3>
-        </div>
-        <button onclick="openEntryModal()" class="text-xs font-bold text-volley-orange hover:text-amber-400 flex items-center gap-1 py-1 px-2.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Aggiungi Sessione
-        </button>
-      </div>
-
-      <!-- Session list -->
-      <div id="sessionList" class="space-y-3"></div>
-    </div>
-
-  </main>
-
-  <!-- FLOATING BOTTOM ACTION -->
-  <div class="fixed bottom-safe inset-x-0 px-4 max-w-xl mx-auto z-30 pointer-events-none">
-    <button onclick="openEntryModal()" class="pointer-events-auto w-full py-3.5 px-5 bg-gradient-to-r from-volley-orange via-amber-500 to-yellow-500 text-white font-bold text-sm rounded-2xl shadow-2xl shadow-orange-500/35 border border-amber-400/30 flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
-      <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
-      <span>Registra Nuovo Salto</span>
-    </button>
-  </div>
-
-  <!-- MODAL: ADD / EDIT ENTRY -->
-  <div id="entryModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-lg bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-volley-border">
-        <div class="flex items-center gap-2">
-          <span class="p-2 rounded-xl bg-orange-500/10 text-volley-orange">
-            <i data-lucide="crosshair" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <h4 id="modalTitle" class="font-bold text-base text-white">Registra Salto</h4>
-            <p class="text-xs text-slate-400">Punto massimo toccato ed elevazione calcolata</p>
-          </div>
-        </div>
-        <button onclick="closeEntryModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="jumpForm" onsubmit="handleSaveEntry(event)" class="mt-4 space-y-4">
-        <input type="hidden" id="editEntryId" value="">
-
-        <!-- Date & Category -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-              Data Sessione
-            </label>
-            <input type="date" id="entryDate" required
-              class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-volley-orange transition">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-              Focus Allenamento
-            </label>
-            <select id="entryCategory" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-volley-orange transition">
-              <option value="Test Massimale">Test Massimale (Vertec / Parete)</option>
-              <option value="Seduta Pliometria">Seduta Pliometria / Drop Jump</option>
-              <option value="Palestra & Pesi">Palestra & Sovraccarichi</option>
-              <option value="Partita / Torneo">Post-Partita o Squadra</option>
-              <option value="Altro">Altro / Scarico</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Standing Reach (Piedi a terra) -->
-        <div class="p-3.5 rounded-xl bg-slate-800/50 border border-volley-border space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
-              Portata a terra (Braccio steso)
-            </label>
-            <span class="text-[11px] text-slate-400">Piedi a terra</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="relative">
-              <input type="number" id="entryStandingReachMeters" step="0.01" min="1.50" max="3.00" placeholder="es. 2.20"
-                oninput="syncFromReachMeters()"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-8 py-2 text-white font-semibold text-sm focus:border-amber-400 focus:outline-none">
-              <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400 pointer-events-none">m</span>
-            </div>
-            <div class="relative">
-              <input type="number" id="entryStandingReachCm" step="1" min="150" max="300" placeholder="es. 220"
-                oninput="syncFromReachCm()"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-8 py-2 text-white font-semibold text-sm focus:border-amber-400 focus:outline-none">
-              <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400 pointer-events-none">cm</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Approach Jump Card -->
-        <div class="p-3.5 rounded-xl bg-slate-800/30 border border-volley-border/90 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-volley-orange uppercase tracking-wider flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-volley-orange"></span>
-              Salto con Rincorsa (Spike)
-            </label>
-            <span class="text-[10px] text-slate-400">3 passi di stacco</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <span class="block text-[11px] text-slate-400 mb-1">Punto Max Raggiunto</span>
-              <div class="relative">
-                <input type="number" id="entryApproachPeakMeters" step="0.01" min="1.80" max="4.00" placeholder="es. 2.85"
-                  oninput="calculateFromApproachPeak()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-8 py-2 text-white font-bold text-base focus:border-volley-orange focus:outline-none">
-                <span class="absolute right-2.5 top-2.5 text-xs font-bold text-slate-400 pointer-events-none">m</span>
-              </div>
-            </div>
-
-            <div>
-              <span class="block text-[11px] text-slate-400 mb-1">Elevazione Netta</span>
-              <div class="relative">
-                <input type="number" id="entryApproach" min="10" max="150" step="0.5" placeholder="es. 65" required
-                  oninput="calculateFromApproachElevation()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-9 py-2 text-volley-orange font-black text-base focus:border-volley-orange focus:outline-none">
-                <span class="absolute right-2.5 top-2.5 text-xs font-bold text-slate-400 pointer-events-none">cm</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Standing Jump Card -->
-        <div class="p-3.5 rounded-xl bg-slate-800/30 border border-volley-border/90 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              Salto da Fermo (Block)
-            </label>
-            <span class="text-[10px] text-slate-400">Muro a secco</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <span class="block text-[11px] text-slate-400 mb-1">Punto Max Raggiunto</span>
-              <div class="relative">
-                <input type="number" id="entryStandingPeakMeters" step="0.01" min="1.80" max="4.00" placeholder="es. 2.60"
-                  oninput="calculateFromStandingPeak()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-8 py-2 text-white font-bold text-base focus:border-sky-400 focus:outline-none">
-                <span class="absolute right-2.5 top-2.5 text-xs font-bold text-slate-400 pointer-events-none">m</span>
-              </div>
-            </div>
-
-            <div>
-              <span class="block text-[11px] text-slate-400 mb-1">Elevazione Netta</span>
-              <div class="relative">
-                <input type="number" id="entryStanding" min="10" max="150" step="0.5" placeholder="es. 40" required
-                  oninput="calculateFromStandingElevation()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-9 py-2 text-sky-400 font-black text-base focus:border-sky-400 focus:outline-none">
-                <span class="absolute right-2.5 top-2.5 text-xs font-bold text-slate-400 pointer-events-none">cm</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Notes -->
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-            Note & Sensazioni
-          </label>
-          <textarea id="entryNotes" rows="2" placeholder="Sensazioni, scarpe usate, stanchezza..."
-            class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-volley-orange transition"></textarea>
-        </div>
-
-        <div class="pt-2 flex items-center gap-3">
-          <button type="button" onclick="closeEntryModal()"
-            class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-sm font-semibold active:scale-95 transition">
-            Annulla
-          </button>
-          <button type="submit"
-            class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-volley-orange to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-500/20 active:scale-95 transition">
-            Salva Sessione
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: DATA BACKUP -->
-  <div id="dataModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-volley-border">
-        <h4 class="font-bold text-base text-white flex items-center gap-2">
-          <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> Gestione Dati e Backup
-        </h4>
-        <button onclick="closeDataModal()" class="p-1 rounded-lg text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-4 text-xs text-slate-300">
-        <p>I tuoi dati sono conservati localmente in sicurezza nella memoria di questo dispositivo (LocalStorage).</p>
-        
-        <div class="space-y-2">
-          <button onclick="exportDataJSON()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-xl font-semibold flex items-center justify-center gap-2 text-white">
-            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Esporta Backup (JSON)
-          </button>
-          
-          <label class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-xl font-semibold flex items-center justify-center gap-2 text-white cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i> Importa Backup (JSON)
-            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importDataJSON(event)">
-          </label>
-        </div>
-
-        <div class="pt-3 border-t border-volley-border">
-          <p class="text-[11px] text-slate-400 mb-2">Desideri ripristinare i dati d'esempio predefiniti?</p>
-          <button onclick="resetToSampleData()" class="w-full py-2 px-3 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium hover:bg-rose-500/20 transition">
-            Ripristina Dati Esempio
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NOTIFICATION TOAST -->
-  <div id="toastNotification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white border border-volley-border px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-semibold opacity-0 pointer-events-none transition-all duration-300">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400" id="toastIcon"></i>
-    <span id="toastMessage">Operazione completata</span>
-  </div>
-
-  <!-- SCRIPT LOGIC -->
-  <script>
-    const STORAGE_KEY = 'volley_jump_tracker_records_v2';
-    const DEFAULT_REACH_KEY = 'volley_jump_default_reach';
-
-    // Dati di partenza calibrati sul tuo esempio (2.20m portata, 2.60m fermo, 2.85m rincorsa)
-    const SAMPLE_RECORDS = [
-      {
-        id: 'sample-1',
-        date: '2026-08-10',
-        standingReachMeters: 2.20,
-        approachPeakMeters: 2.76,
-        standingPeakMeters: 2.54,
-        approachJump: 56.0,
-        standingJump: 34.0,
-        category: 'Test Massimale',
-        notes: 'Inizio preparazione estiva. Test di ingresso dopo 3 settimane di riposo.'
-      },
-      {
-        id: 'sample-2',
-        date: '2026-08-28',
-        standingReachMeters: 2.20,
-        approachPeakMeters: 2.79,
-        standingPeakMeters: 2.56,
-        approachJump: 59.0,
-        standingJump: 36.0,
-        category: 'Palestra & Pesi',
-        notes: 'Fine primo mesociclo di forza eccentrica (Squat e trap bar).'
-      },
-      {
-        id: 'sample-3',
-        date: '2026-09-15',
-        standingReachMeters: 2.20,
-        approachPeakMeters: 2.81,
-        standingPeakMeters: 2.57,
-        approachJump: 61.0,
-        standingJump: 37.0,
-        category: 'Seduta Pliometria',
-        notes: 'Focus su box jump e depth jump da 45cm. Timing braccia fluido.'
-      },
-      {
-        id: 'sample-4',
-        date: '2026-09-30',
-        standingReachMeters: 2.20,
-        approachPeakMeters: 2.83,
-        standingPeakMeters: 2.59,
-        approachJump: 63.0,
-        standingJump: 39.0,
-        category: 'Partita / Torneo',
-        notes: 'Test pre-partita. Buona reattività delle caviglie.'
-      },
-      {
-        id: 'sample-5',
-        date: '2026-10-14',
-        standingReachMeters: 2.20,
-        approachPeakMeters: 2.85,
-        standingPeakMeters: 2.60,
-        approachJump: 65.0,
-        standingJump: 40.0,
-        category: 'Test Massimale',
-        notes: 'Record personale! Toccato 2.85m con rincorsa (+65cm stacco) e 2.60m a muro (+40cm).'
-      }
-    ];
-
-    let jumpRecords = [];
-    let progressChart = null;
-    let currentFilter = 'all'; // 'all' | 'spike' | 'block'
-    let chartViewMode = 'elevation'; // 'elevation' (cm) | 'peak' (metri da terra)
-
-    window.onload = function() {
-      lucide.createIcons();
-      loadRecords();
-      document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
-      updateUI();
-    };
-
-    function loadRecords() {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        try {
-          jumpRecords = JSON.parse(stored);
-        } catch (e) {
-          jumpRecords = [...SAMPLE_RECORDS];
-          saveRecords();
-        }
-      } else {
-        // Se c'è una vecchia v1, migra mantenendo i cm
-        const legacy = localStorage.getItem('volley_jump_tracker_records_v1');
-        if (legacy) {
-          try {
-            const parsed = JSON.parse(legacy);
-            jumpRecords = parsed.map(r => ({
-              ...r,
-              standingReachMeters: 2.20,
-              approachPeakMeters: +(2.20 + (r.approachJump / 100)).toFixed(2),
-              standingPeakMeters: +(2.20 + (r.standingJump / 100)).toFixed(2)
-            }));
-          } catch(e) {
-            jumpRecords = [...SAMPLE_RECORDS];
-          }
-        } else {
-          jumpRecords = [...SAMPLE_RECORDS];
-        }
-        saveRecords();
-      }
-      sortRecordsByDate();
-    }
-
-    function saveRecords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(jumpRecords));
-    }
-
-    function sortRecordsByDate() {
-      jumpRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
-    }
-
-    function updateUI() {
-      sortRecordsByDate();
-      renderKPIs();
-      renderChart();
-      renderHistoryList();
-      lucide.createIcons();
-    }
-
-    function getLatestReach() {
-      if (jumpRecords.length > 0) {
-        const last = jumpRecords[jumpRecords.length - 1];
-        if (last.standingReachMeters) return last.standingReachMeters;
-      }
-      const saved = localStorage.getItem(DEFAULT_REACH_KEY);
-      return saved ? parseFloat(saved) : 2.20;
-    }
-
-    // SINCRONIZZAZIONE INPUT NEL MODALE
-    function syncFromReachMeters() {
-      const val = parseFloat(document.getElementById('entryStandingReachMeters').value);
-      if (!isNaN(val)) {
-        document.getElementById('entryStandingReachCm').value = Math.round(val * 100);
-        localStorage.setItem(DEFAULT_REACH_KEY, val);
-        recalcElevationsFromPeak();
-      }
-    }
-
-    function syncFromReachCm() {
-      const val = parseFloat(document.getElementById('entryStandingReachCm').value);
-      if (!isNaN(val)) {
-        document.getElementById('entryStandingReachMeters').value = (val / 100).toFixed(2);
-        localStorage.setItem(DEFAULT_REACH_KEY, (val / 100).toFixed(2));
-        recalcElevationsFromPeak();
-      }
-    }
-
-    function calculateFromApproachPeak() {
-      const reach = parseFloat(document.getElementById('entryStandingReachMeters').value);
-      const peak = parseFloat(document.getElementById('entryApproachPeakMeters').value);
-      if (!isNaN(reach) && !isNaN(peak)) {
-        const elevationCm = Math.max(0, Math.round((peak - reach) * 100 * 10) / 10);
-        document.getElementById('entryApproach').value = elevationCm;
-      }
-    }
-
-    function calculateFromApproachElevation() {
-      const reach = parseFloat(document.getElementById('entryStandingReachMeters').value);
-      const elev = parseFloat(document.getElementById('entryApproach').value);
-      if (!isNaN(reach) && !isNaN(elev)) {
-        const peak = (reach + (elev / 100)).toFixed(2);
-        document.getElementById('entryApproachPeakMeters').value = peak;
-      }
-    }
-
-    function calculateFromStandingPeak() {
-      const reach = parseFloat(document.getElementById('entryStandingReachMeters').value);
-      const peak = parseFloat(document.getElementById('entryStandingPeakMeters').value);
-      if (!isNaN(reach) && !isNaN(peak)) {
-        const elevationCm = Math.max(0, Math.round((peak - reach) * 100 * 10) / 10);
-        document.getElementById('entryStanding').value = elevationCm;
-      }
-    }
-
-    function calculateFromStandingElevation() {
-      const reach = parseFloat(document.getElementById('entryStandingReachMeters').value);
-      const elev = parseFloat(document.getElementById('entryStanding').value);
-      if (!isNaN(reach) && !isNaN(elev)) {
-        const peak = (reach + (elev / 100)).toFixed(2);
-        document.getElementById('entryStandingPeakMeters').value = peak;
-      }
-    }
-
-    function recalcElevationsFromPeak() {
-      if (document.getElementById('entryApproachPeakMeters').value) {
-        calculateFromApproachPeak();
-      }
-      if (document.getElementById('entryStandingPeakMeters').value) {
-        calculateFromStandingPeak();
-      }
-    }
-
-    // RENDER KPI STATS
-    function renderKPIs() {
-      if (jumpRecords.length === 0) {
-        document.getElementById('kpiApproachPeakMeters').textContent = '--';
-        document.getElementById('kpiApproachElevation').textContent = 'Elevazione: -- cm';
-        document.getElementById('kpiStandingPeakMeters').textContent = '--';
-        document.getElementById('kpiStandingElevation').textContent = 'Elevazione: -- cm';
-        document.getElementById('kpiStandingReach').textContent = '--';
-        document.getElementById('kpiTotalGain').textContent = '0';
-        document.getElementById('quickProgressSummary').textContent = 'Nessun salto registrato';
-        document.getElementById('avgDeltaValue').textContent = '-- cm';
-        return;
-      }
-
-      // Max approach peak and jump
-      let maxApproachRec = jumpRecords[0];
-      jumpRecords.forEach(r => {
-        const peak = r.approachPeakMeters || (r.standingReachMeters ? r.standingReachMeters + r.approachJump/100 : r.approachJump/100);
-        const maxPeak = maxApproachRec.approachPeakMeters || (maxApproachRec.standingReachMeters ? maxApproachRec.standingReachMeters + maxApproachRec.approachJump/100 : maxApproachRec.approachJump/100);
-        if (peak >= maxPeak) maxApproachRec = r;
-      });
-
-      const approachPeakM = maxApproachRec.approachPeakMeters || (maxApproachRec.standingReachMeters ? (maxApproachRec.standingReachMeters + maxApproachRec.approachJump/100) : (2.20 + maxApproachRec.approachJump/100));
-      document.getElementById('kpiApproachPeakMeters').textContent = Number(approachPeakM).toFixed(2);
-      document.getElementById('kpiApproachElevation').textContent = `Elevazione: ${maxApproachRec.approachJump} cm (${formatDateDisplay(maxApproachRec.date)})`;
-
-      // Max standing peak and jump
-      let maxStandingRec = jumpRecords[0];
-      jumpRecords.forEach(r => {
-        const peak = r.standingPeakMeters || (r.standingReachMeters ? r.standingReachMeters + r.standingJump/100 : r.standingJump/100);
-        const maxPeak = maxStandingRec.standingPeakMeters || (maxStandingRec.standingReachMeters ? maxStandingRec.standingReachMeters + maxStandingRec.standingJump/100 : maxStandingRec.standingJump/100);
-        if (peak >= maxPeak) maxStandingRec = r;
-      });
-
-      const standingPeakM = maxStandingRec.standingPeakMeters || (maxStandingRec.standingReachMeters ? (maxStandingRec.standingReachMeters + maxStandingRec.standingJump/100) : (2.20 + maxStandingRec.standingJump/100));
-      document.getElementById('kpiStandingPeakMeters').textContent = Number(standingPeakM).toFixed(2);
-      document.getElementById('kpiStandingElevation').textContent = `Elevazione: ${maxStandingRec.standingJump} cm (${formatDateDisplay(maxStandingRec.date)})`;
-
-      // Standing Reach
-      const latestReach = getLatestReach();
-      document.getElementById('kpiStandingReach').textContent = latestReach.toFixed(2);
-
-      // Total Gain net cm
-      const firstRecord = jumpRecords[0];
-      const latestRecord = jumpRecords[jumpRecords.length - 1];
-      const gain = latestRecord.approachJump - firstRecord.approachJump;
-      const gainPrefix = gain > 0 ? '+' : '';
-      document.getElementById('kpiTotalGain').textContent = `${gainPrefix}${gain.toFixed(1)}`;
-      document.getElementById('kpiGainLabel').textContent = `Da ${firstRecord.approachJump}cm a ${latestRecord.approachJump}cm`;
-
-      // Average delta
-      const avgDelta = jumpRecords.reduce((sum, r) => sum + (r.approachJump - r.standingJump), 0) / jumpRecords.length;
-      document.getElementById('avgDeltaValue').textContent = `+${avgDelta.toFixed(1)} cm con rincorsa`;
-
-      document.getElementById('quickProgressSummary').textContent = `Max toccato: ${Number(approachPeakM).toFixed(2)}m (Stacco +${maxApproachRec.approachJump}cm)`;
-      document.getElementById('chartCountBadge').textContent = `${jumpRecords.length} sessioni`;
-    }
-
-    // CHART
-    function renderChart() {
-      const ctx = document.getElementById('jumpProgressChart').getContext('2d');
-      const labels = jumpRecords.map(r => formatShortDate(r.date));
-
-      const isPeakMode = chartViewMode === 'peak';
-      document.getElementById('chartSubtitle').textContent = isPeakMode 
-        ? 'Punto Massimo da terra (Metri)' 
-        : 'Elevazione Netta Stacco (Centimetri)';
-
-      // Calcola i dati a seconda della modalità
-      const approachData = jumpRecords.map(r => {
-        if (isPeakMode) {
-          const reach = r.standingReachMeters || 2.20;
-          return Number((r.approachPeakMeters || (reach + r.approachJump/100)).toFixed(2));
-        }
-        return r.approachJump;
-      });
-
-      const standingData = jumpRecords.map(r => {
-        if (isPeakMode) {
-          const reach = r.standingReachMeters || 2.20;
-          return Number((r.standingPeakMeters || (reach + r.standingJump/100)).toFixed(2));
-        }
-        return r.standingJump;
-      });
-
-      const reachData = jumpRecords.map(r => {
-        const reach = r.standingReachMeters || 2.20;
-        return isPeakMode ? reach : 0;
-      });
-
-      const datasets = [];
-
-      if (currentFilter === 'all' || currentFilter === 'spike') {
-        datasets.push({
-          label: isPeakMode ? 'Punto Max Rincorsa (m)' : 'Elevazione Rincorsa (cm)',
-          data: approachData,
-          borderColor: '#FF6B00',
-          backgroundColor: 'rgba(255, 107, 0, 0.15)',
-          fill: !isPeakMode,
-          tension: 0.35,
-          borderWidth: 2.5,
-          pointBackgroundColor: '#FF6B00',
-          pointBorderColor: '#0B0F19',
-          pointBorderWidth: 1.5,
-          pointRadius: 4,
-          pointHoverRadius: 6
-        });
-      }
-
-      if (currentFilter === 'all' || currentFilter === 'block') {
-        datasets.push({
-          label: isPeakMode ? 'Punto Max Fermo (m)' : 'Elevazione Fermo (cm)',
-          data: standingData,
-          borderColor: '#38BDF8',
-          backgroundColor: 'rgba(56, 189, 248, 0.1)',
-          fill: !isPeakMode,
-          tension: 0.35,
-          borderWidth: 2,
-          pointBackgroundColor: '#38BDF8',
-          pointBorderColor: '#0B0F19',
-          pointBorderWidth: 1.5,
-          pointRadius: 3.5,
-          pointHoverRadius: 5
-        });
-      }
-
-      // Se in modalità metri da terra, mostra anche la linea di portata braccio steso
-      if (isPeakMode) {
-        datasets.push({
-          label: 'Portata Piedi a Terra (m)',
-          data: reachData,
-          borderColor: '#F59E0B',
-          borderDash: [4, 4],
-          borderWidth: 1.5,
-          pointRadius: 0,
-          fill: false
-        });
-      }
-
-      if (progressChart) {
-        progressChart.destroy();
-      }
-
-      progressChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: datasets
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: {
-            padding: { left: 0, right: 8, top: 8, bottom: 0 }
-          },
-          interaction: {
-            mode: 'index',
-            intersect: false
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#131B2E',
-              titleColor: '#F8FAFC',
-              bodyColor: '#CBD5E1',
-              borderColor: '#1F293D',
-              borderWidth: 1,
-              padding: 8,
-              cornerRadius: 10,
-              callbacks: {
-                label: function(context) {
-                  const unit = isPeakMode ? ' m' : ' cm';
-                  return ` ${context.dataset.label}: ${context.parsed.y}${unit}`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { color: 'rgba(255, 255, 255, 0.04)', drawBorder: false },
-              ticks: {
-                color: '#64748B',
-                maxTicksLimit: 6,
-                font: { size: 10, family: '"Plus Jakarta Sans", sans-serif' }
-              }
-            },
-            y: {
-              grid: { color: 'rgba(255, 255, 255, 0.06)', drawBorder: false },
-              ticks: {
-                color: '#64748B',
-                font: { size: 10, family: '"Plus Jakarta Sans", sans-serif' },
-                callback: function(value) {
-                  return isPeakMode ? value.toFixed(2) + 'm' : value + 'cm';
-                }
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function setChartViewMode(mode) {
-      chartViewMode = mode;
-      const bElev = document.getElementById('viewElevationBtn');
-      const bPeak = document.getElementById('viewPeakBtn');
-      if (mode === 'elevation') {
-        bElev.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-volley-orange text-white transition';
-        bPeak.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition';
-      } else {
-        bPeak.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-volley-orange text-white transition';
-        bElev.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition';
-      }
-      renderChart();
-    }
-
-    function setChartFilter(filter) {
-      currentFilter = filter;
-      const bAll = document.getElementById('filterAll');
-      const bSpike = document.getElementById('filterSpike');
-      const bBlock = document.getElementById('filterBlock');
-
-      [bAll, bSpike, bBlock].forEach(btn => {
-        btn.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md text-slate-400 hover:text-white transition';
-      });
-
-      if (filter === 'all') {
-        bAll.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-slate-700 text-white transition';
-      } else if (filter === 'spike') {
-        bSpike.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-volley-orange text-white transition';
-      } else if (filter === 'block') {
-        bBlock.className = 'px-2 py-0.5 text-[10.5px] font-semibold rounded-md bg-sky-500 text-white transition';
-      }
-
-      renderChart();
-    }
-
-    // DIARIO SESSIONI
-    function renderHistoryList() {
-      const container = document.getElementById('sessionList');
-      container.innerHTML = '';
-
-      if (jumpRecords.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-10 px-4 bg-volley-card/50 rounded-2xl border border-dashed border-volley-border">
-            <i data-lucide="sparkles" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
-            <p class="text-sm font-semibold text-slate-300">Nessuna sessione salvata</p>
-            <p class="text-xs text-slate-500 mt-1">Tocca 'Nuovo Salto' per registrare il tuo stacco!</p>
-          </div>
-        `;
-        return;
-      }
-
-      const displayRecords = [...jumpRecords].reverse();
-
-      displayRecords.forEach((entry) => {
-        const reach = entry.standingReachMeters || 2.20;
-        const approachPeak = entry.approachPeakMeters || Number((reach + (entry.approachJump / 100)).toFixed(2));
-        const standingPeak = entry.standingPeakMeters || Number((reach + (entry.standingJump / 100)).toFixed(2));
-        const delta = (entry.approachJump - entry.standingJump).toFixed(1);
-
-        const card = document.createElement('div');
-        card.className = 'bg-volley-card border border-volley-border rounded-2xl p-4 transition hover:border-slate-600';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-white text-sm">${formatDateDisplay(entry.date)}</span>
-                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-800 text-sky-400 border border-slate-700">
-                  ${entry.category || 'Allenamento'}
-                </span>
-                <span class="text-[10px] font-semibold text-amber-300/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  Portata: ${reach.toFixed(2)}m
-                </span>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1">
-              <button onclick="editEntry('${entry.id}')" title="Modifica" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                <i data-lucide="edit-3" class="w-4 h-4"></i>
-              </button>
-              <button onclick="deleteEntry('${entry.id}')" title="Elimina" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Cards metriche doppie: Metro da terra + cm elevazione -->
-          <div class="grid grid-cols-2 gap-2.5 my-3">
-            <!-- Rincorsa Card -->
-            <div class="bg-slate-900/80 rounded-xl p-2.5 border border-volley-border">
-              <div class="flex items-center justify-between text-[10px] uppercase font-bold text-slate-400 mb-1">
-                <span class="text-volley-orange">Rincorsa</span>
-                <span>Spike</span>
-              </div>
-              <div class="flex items-baseline justify-between">
-                <div>
-                  <span class="text-lg font-black text-white">${approachPeak.toFixed(2)}</span>
-                  <span class="text-[11px] font-bold text-slate-400">m</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-sm font-bold text-volley-orange">+${entry.approachJump}</span>
-                  <span class="text-[10px] text-slate-400">cm</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Da Fermo Card -->
-            <div class="bg-slate-900/80 rounded-xl p-2.5 border border-volley-border">
-              <div class="flex items-center justify-between text-[10px] uppercase font-bold text-slate-400 mb-1">
-                <span class="text-sky-400">Da Fermo</span>
-                <span>Block</span>
-              </div>
-              <div class="flex items-baseline justify-between">
-                <div>
-                  <span class="text-lg font-black text-white">${standingPeak.toFixed(2)}</span>
-                  <span class="text-[11px] font-bold text-slate-400">m</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-sm font-bold text-sky-400">+${entry.standingJump}</span>
-                  <span class="text-[10px] text-slate-400">cm</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Delta helper pill -->
-          <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 py-0.5">
-            <span>Guadagno con rincorsa: <strong class="text-emerald-400">+${delta} cm</strong></span>
-            <span class="text-slate-500">${((approachPeak - standingPeak)*100).toFixed(0)}cm più in alto del muro</span>
-          </div>
-
-          <!-- Notes -->
-          ${entry.notes ? `
-            <div class="mt-2 pt-2.5 border-t border-volley-border/70 text-xs text-slate-300 bg-slate-900/40 p-2.5 rounded-xl border border-slate-800/80">
-              <div class="flex items-center gap-1.5 text-slate-400 text-[11px] font-semibold mb-1">
-                <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i> Note:
-              </div>
-              <p class="leading-relaxed whitespace-pre-line text-slate-300">${escapeHtml(entry.notes)}</p>
-            </div>
-          ` : ''}
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // MODAL HANDLERS
-    function openEntryModal(id = null) {
-      const modal = document.getElementById('entryModal');
-      const form = document.getElementById('jumpForm');
-      form.reset();
-
-      const defaultReach = getLatestReach();
-      document.getElementById('entryStandingReachMeters').value = defaultReach.toFixed(2);
-      document.getElementById('entryStandingReachCm').value = Math.round(defaultReach * 100);
-
-      if (id) {
-        const item = jumpRecords.find(r => r.id === id);
-        if (item) {
-          document.getElementById('modalTitle').textContent = 'Modifica Sessione';
-          document.getElementById('editEntryId').value = item.id;
-          document.getElementById('entryDate').value = item.date;
-          
-          const rReach = item.standingReachMeters || defaultReach;
-          document.getElementById('entryStandingReachMeters').value = rReach.toFixed(2);
-          document.getElementById('entryStandingReachCm').value = Math.round(rReach * 100);
-
-          document.getElementById('entryApproach').value = item.approachJump;
-          document.getElementById('entryStanding').value = item.standingJump;
-
-          document.getElementById('entryApproachPeakMeters').value = item.approachPeakMeters 
-            ? item.approachPeakMeters.toFixed(2) 
-            : (rReach + (item.approachJump / 100)).toFixed(2);
-
-          document.getElementById('entryStandingPeakMeters').value = item.standingPeakMeters 
-            ? item.standingPeakMeters.toFixed(2) 
-            : (rReach + (item.standingJump / 100)).toFixed(2);
-
-          document.getElementById('entryCategory').value = item.category || 'Test Massimale';
-          document.getElementById('entryNotes').value = item.notes || '';
-        }
-      } else {
-        document.getElementById('modalTitle').textContent = 'Registra Salto';
-        document.getElementById('editEntryId').value = '';
-        document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('entryCategory').value = 'Test Massimale';
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeEntryModal() {
-      const modal = document.getElementById('entryModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openDataModal() {
-      const modal = document.getElementById('dataModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeDataModal() {
-      const modal = document.getElementById('dataModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleSaveEntry(e) {
-      e.preventDefault();
-
-      const editId = document.getElementById('editEntryId').value;
-      const date = document.getElementById('entryDate').value;
-      const reachM = parseFloat(document.getElementById('entryStandingReachMeters').value) || 2.20;
-      
-      let approachElev = parseFloat(document.getElementById('entryApproach').value);
-      let standingElev = parseFloat(document.getElementById('entryStanding').value);
-
-      let approachPeak = parseFloat(document.getElementById('entryApproachPeakMeters').value);
-      let standingPeak = parseFloat(document.getElementById('entryStandingPeakMeters').value);
-
-      // Auto-calcola le corrispondenze se mancanti
-      if (isNaN(approachPeak) && !isNaN(approachElev)) {
-        approachPeak = parseFloat((reachM + (approachElev / 100)).toFixed(2));
-      }
-      if (isNaN(standingPeak) && !isNaN(standingElev)) {
-        standingPeak = parseFloat((reachM + (standingElev / 100)).toFixed(2));
-      }
-      if (isNaN(approachElev) && !isNaN(approachPeak)) {
-        approachElev = Math.max(0, Math.round((approachPeak - reachM) * 100 * 10) / 10);
-      }
-      if (isNaN(standingElev) && !isNaN(standingPeak)) {
-        standingElev = Math.max(0, Math.round((standingPeak - reachM) * 100 * 10) / 10);
-      }
-
-      if (isNaN(approachElev) || isNaN(standingElev)) {
-        showToast('Compila i dati del salto');
-        return;
-      }
-
-      const category = document.getElementById('entryCategory').value;
-      const notes = document.getElementById('entryNotes').value.trim();
-
-      // Salva l'altezza di reach come preferenza predefinita
-      localStorage.setItem(DEFAULT_REACH_KEY, reachM);
-
-      const recordData = {
-        date,
-        standingReachMeters: reachM,
-        approachPeakMeters: approachPeak,
-        standingPeakMeters: standingPeak,
-        approachJump: approachElev,
-        standingJump: standingElev,
-        category,
-        notes
-      };
-
-      if (editId) {
-        const index = jumpRecords.findIndex(r => r.id === editId);
-        if (index !== -1) {
-          jumpRecords[index] = { ...jumpRecords[index], ...recordData };
-          showToast('Sessione aggiornata!');
-        }
-      } else {
-        jumpRecords.push({
-          id: 'jump_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-          ...recordData
-        });
-        showToast('Salto registrato con successo!');
-      }
-
-      saveRecords();
-      closeEntryModal();
-      updateUI();
-    }
-
-    function editEntry(id) {
-      openEntryModal(id);
-    }
-
-    function deleteEntry(id) {
-      jumpRecords = jumpRecords.filter(r => r.id !== id);
-      saveRecords();
-      updateUI();
-      showToast('Sessione rimossa');
-    }
-
-    function resetToSampleData() {
-      jumpRecords = [...SAMPLE_RECORDS];
-      saveRecords();
-      updateUI();
-      closeDataModal();
-      showToast('Dati di esempio ripristinati');
-    }
-
-    function exportDataJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(jumpRecords, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `volley_jump_backup_${new Date().toISOString().split('T')[0]}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-      showToast('Backup esportato!');
-    }
-
-    function importDataJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported)) {
-            jumpRecords = imported;
-            saveRecords();
-            updateUI();
-            closeDataModal();
-            showToast('Dati importati con successo!');
-          } else {
-            showToast('File JSON non valido');
-          }
-        } catch (err) {
-          showToast('Errore lettura file JSON');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toastNotification');
-      const text = document.getElementById('toastMessage');
-      text.textContent = msg;
-
-      toast.classList.remove('opacity-0', 'pointer-events-none');
-      toast.classList.add('opacity-100');
-
-      setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2500);
-    }
-
-    function scrollToHistory() {
-      document.getElementById('historySection').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function formatDateDisplay(dateStr) {
-      if (!dateStr) return '';
-      const d = new Date(dateStr);
-      return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    function formatShortDate(dateStr) {
-      if (!dateStr) return '';
-      const d = new Date(dateStr);
-      return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
-    }
-
-    function escapeHtml(string) {
-      const div = document.createElement('div');
-      div.innerText = string;
-      return div.innerHTML;
-    }
-  </script>
+    <div class="f"><label for="jnote">Nota (facoltativa)</label><textarea id="jnote" name="jnote" placeholder="Es. dopo riscaldamento, gambe fresche"></textarea></div>
+    <button class="btn pri save" type="submit" id="saveBtn">Salva salto</button>
+  </form>
+</div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB">Altro tentativo</button></div>
+<div id="burst" aria-hidden="true"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const m=cm=>(cm/100).toFixed(2).replace('.',',');
+const parseH=s=>{let n=parseFloat(String(s).replace(',','.').trim());if(!isFinite(n))return NaN;if(n<10)n*=100;return Math.round(n)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d)};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const TC={fermo:'var(--blue)',rincorsa:'var(--A)'},TN={fermo:'Da fermo',rincorsa:'Con rincorsa'};
+
+let local=LS.get('vt.jumps',[]),remote=null,DB=null,UID=null,synced=false;
+let reach=LS.get('vt.reach',0)||220;
+let metric='el',type='fermo';
+const jumps=()=>{const mp=new Map();for(const j of local)mp.set(j.id,j);if(remote)for(const j of remote)mp.set(j.id,j);return [...mp.values()].filter(j=>j&&j.touch&&!j.del).sort((a,b)=>a.date===b.date?a.ts-b.ts:a.date<b.date?-1:1)};
+const el=j=>j.touch-j.reach;
+
+/* ---------- hero scene ---------- */
+const sc=$('scene'),G=290,K=.9,CX=140;
+const X=x=>CX+x*K,Y=y=>G-y*K;
+const P={
+ st:[[-6,0],[6,0],[-4,50],[6,50],[0,95],[0,150],[-12,122],[-14,95],[10,185],[16,220]],
+ cr:[[-6,0],[6,0],[14,45],[20,45],[-12,72],[6,124],[-26,104],[-40,90],[-22,108],[-36,94]],
+ air:[[-14,12],[-4,16],[2,54],[10,56],[0,96],[2,150],[-16,122],[-24,98],[10,185],[16,220]]
+};
+let heroEl=0,heroBest=0;
+function drawBoard(){
+  let t='';
+  const bx=X(16)+1,top=Y(300);
+  t+=`<rect x="${bx}" y="${top}" width="64" height="${G-top}" rx="4" fill="#ffffff14"/>`;
+  for(let c=150;c<=300;c+=5){const y=Y(c),big=c%10===0;t+=`<line x1="${bx}" x2="${bx+(big?18:10)}" y1="${y}" y2="${y}" stroke="#ffffff${big?'99':'55'}" stroke-width="${big?2:1}"/>`;if(c%20===0)t+=`<text x="${bx+24}" y="${y+4}" fill="#cdd6ff" font-size="12" font-family="Archivo,sans-serif">${m(c)}</text>`}
+  return t;
+}
+function heroStatic(){
+  const bx=X(16)+1,r=reach,b=heroBest;
+  let t=`<rect x="0" y="${G}" width="360" height="10" fill="var(--A)"/>`+drawBoard();
+  t+=`<line x1="40" x2="${bx+64}" y1="${Y(r)}" y2="${Y(r)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><text x="40" y="${Y(r)+16}" fill="#fff" font-size="13" font-family="Archivo,sans-serif" font-weight="700">da fermo ${m(r)}</text>`;
+  if(b){t+=`<line x1="40" x2="${bx+64}" y1="${Y(b)}" y2="${Y(b)}" stroke="var(--C)" stroke-width="3"/><text x="40" y="${Y(b)-7}" fill="var(--C)" font-size="13" font-family="Archivo,sans-serif" font-weight="800">record ${m(b)}</text>`;
+    t+=`<path d="M${bx-8} ${Y(r)}V${Y(b)}" stroke="var(--C)" stroke-width="2"/><path d="M${bx-12} ${Y(r)}h8M${bx-12} ${Y(b)}h8" stroke="var(--C)" stroke-width="2"/>`}
+  t+=`<circle id="flash" cx="${bx}" cy="${Y(r+heroEl)}" r="0" fill="var(--C)" opacity=".0"/><g id="fig" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>`;
+  sc.innerHTML=t;
+}
+const ease=u=>u*u*(3-2*u);
+function lerpP(a,b,u){return a.map((p,i)=>[p[0]+(b[i][0]-p[0])*u,p[1]+(b[i][1]-p[1])*u])}
+function frame(now){
+  const fig=$('fig');if(!fig){requestAnimationFrame(frame);return}
+  const t=RM.matches?.55:(now/3400)%1,s=reach/220,e=heroEl;
+  let p,dy=0;
+  if(t<.2)p=P.st;else if(t<.36)p=lerpP(P.st,P.cr,ease((t-.2)/.16));
+  else if(t<.5){const u=(t-.36)/.14;p=lerpP(P.cr,P.air,ease(Math.min(1,u*1.4)));dy=e*(1-(1-u)**2)}
+  else if(t<.6){p=P.air;dy=e}
+  else if(t<.74){const u=(t-.6)/.14;p=lerpP(P.air,P.st,ease(u));dy=e*(1-u*u)}
+  else p=P.st;
+  const q=p.map(([x,y])=>[X(x),Y(y*s+dy)]);
+  const [fL,fR,kL,kR,hp,nk,eL,hL,eR,hR]=q;
+  const dx=nk[0]-hp[0],dyy=nk[1]-hp[1],L=Math.hypot(dx,dyy)||1;
+  const hc=[nk[0]+dx/L*14,nk[1]+dyy/L*14];
+  const pl=(...a)=>'M'+a.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
+  fig.innerHTML=`<path d="${pl(hp,kL,fL)}${pl(fL,[fL[0]+10,fL[1]])}${pl(nk,eL,hL)}" stroke="#9fb0ff" stroke-width="11"/>
+   <path d="${pl(hp,nk)}" stroke="#fff" stroke-width="16"/>
+   <path d="${pl(hp,kR,fR)}${pl(fR,[fR[0]+10,fR[1]])}${pl(nk,eR,hR)}" stroke="#fff" stroke-width="11"/>
+   <circle cx="${hc[0].toFixed(1)}" cy="${hc[1].toFixed(1)}" r="11" fill="#fff"/>`;
+  const fl=$('flash');
+  if(fl){const on=t>=.48&&t<.68,u=on?(t-.48)/.2:0;fl.setAttribute('cy',Y(reach+e));fl.setAttribute('r',on?6+u*18:0);fl.setAttribute('opacity',on?(1-u)*.9:0)}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- count up ---------- */
+function count(node,to,fmt,dur=900){
+  if(RM.matches||!isFinite(to)){node.textContent=fmt(to);return}
+  const from=+node.dataset.v||0,t0=performance.now();node.dataset.v=to;
+  const step=n=>{const u=Math.min(1,(n-t0)/dur),v=from+(to-from)*(1-(1-u)**3);node.textContent=fmt(Math.round(v));if(u<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+
+/* ---------- render ---------- */
+function sessions(J){const mp=new Map();for(const j of J){if(!mp.has(j.date))mp.set(j.date,[]);mp.get(j.date).push(j)}return [...mp.entries()].map(([date,js])=>({date,js,best:js.reduce((a,b)=>b.touch>a.touch?b:a),bestEl:Math.max(...js.map(el))}))}
+function render(){
+  const J=jumps(),S=sessions(J);
+  const best=J.length?J.reduce((a,b)=>b.touch>a.touch?b:a):null;
+  const bestE=J.length?J.reduce((a,b)=>el(b)>el(a)?b:a):null;
+  heroBest=best?best.touch:0;heroEl=bestE?el(bestE):20;
+  $('hReach').textContent=m(reach)+' m';
+  if(best){count($('hBest'),best.touch,v=>m(v));$('hBestS').textContent=`${TN[best.type]} · ${pd(best.date).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}`;count($('hEl'),el(bestE),v=>v+' cm')}
+  else{$('hBest').textContent='—';$('hBestS').textContent='Registra il primo salto';$('hEl').textContent='—'}
+  heroStatic();
+  // grid
+  const bt=t=>{const a=J.filter(j=>j.type===t);return a.length?a.reduce((x,y)=>el(y)>el(x)?y:x):null};
+  const bf=bt('fermo'),br=bt('rincorsa'),last=J.length?J.reduce((a,b)=>b.ts>a.ts?b:a):null;
+  const prevS=S.length>1?S[S.length-2]:null,lastS=S.length?S[S.length-1]:null;
+  const firstS=S[0];
+  const delta=lastS&&prevS?lastS.bestEl-prevS.bestEl:null,prog=lastS&&firstS&&S.length>1?lastS.bestEl-firstS.bestEl:null;
+  const sg=n=>n>0?'+'+n:String(n);
+  const cards=[
+   {c:'hl',l:'Salto massimo',v:best?m(best.touch):'—',u:best?'m':'',p:best?`${TN[best.type]} · ${fmtD(best.date)}`:'Ancora nessun salto'},
+   {c:'hl2',l:'Elevazione massima',v:bestE?el(bestE):'—',u:bestE?'cm':'',p:bestE?`toccando ${m(bestE.touch)} m`:'Tocco − altezza da fermo'},
+   {l:'Miglior da fermo',v:bf?el(bf):'—',u:bf?'cm':'',p:bf?`${m(bf.touch)} m · ${fmtD(bf.date)}`:'Nessun salto da fermo'},
+   {l:'Miglior con rincorsa',v:br?el(br):'—',u:br?'cm':'',p:br?`${m(br.touch)} m · ${fmtD(br.date)}`:'Nessun salto con rincorsa'},
+   {l:'Ultimo salto',v:last?el(last):'—',u:last?'cm':'',p:last?(delta!==null?`<span class="up">${sg(delta)} cm</span> sulla sessione prima`:`${m(last.touch)} m · ${fmtD(last.date)}`):'—'},
+   {l:'Progresso totale',v:prog!==null?sg(prog):'—',u:prog!==null?'cm':'',p:prog!==null?`dal primo test (${fmtD(firstS.date)})`:'Servono almeno due sessioni'}
+  ];
+  $('grid').innerHTML=cards.map(c=>`<div class="card ${c.c||''}"><span>${c.l}</span><b>${esc(c.v)}<small>${c.u}</small></b><p>${c.p}</p></div>`).join('');
+  // list
+  $('sCount').textContent=S.length?`${S.length} ${S.length===1?'sessione':'sessioni'} · ${J.length} salti`:'';
+  $('list').innerHTML=S.length?`<ul class="sess">${S.slice().reverse().map((s,i)=>{const d=pd(s.date),notes=s.js.filter(j=>j.note).map(j=>j.note);return `<li style="animation-delay:${Math.min(i,8)*.05}s"><div class="sh">
+     <div class="day"><div><b>${d.getDate()}</b><small>${d.toLocaleDateString('it-IT',{month:'short'})}</small></div></div>
+     <div><h3>${d.toLocaleDateString('it-IT',{weekday:'long'})}</h3><p>${s.js.length} ${s.js.length===1?'tentativo':'tentativi'} · ${[...new Set(s.js.map(j=>TN[j.type]))].join(', ')}</p></div>
+     <div class="best">${m(s.best.touch)}<small>+${s.bestEl} cm</small></div></div>
+     <div class="tries">${s.js.map(j=>`<span class="try ${j===s.best?'top':''}">${m(j.touch)} <i>${el(j)>=0?'+':''}${el(j)}${j.type==='rincorsa'?' · rinc.':''}</i><button data-del="${esc(j.id)}" aria-label="Elimina salto ${m(j.touch)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join('')}</div>
+     ${notes.length?`<p class="note">${notes.map(esc).join(' · ')}</p>`:''}</li>`}).join('')}</ul>`
+    :`<div class="empty"><h3>Nessuna sessione ancora</h3><p>Fai un riscaldamento, salta vicino a un muro o all'asta e segna il punto più alto che tocchi. Ogni tentativo finisce qui, raggruppato per giorno.</p><button class="btn pri" data-open>Registra il primo salto</button></div>`;
+  drawChart();
+}
+const fmtD=s=>pd(s).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+
+/* ---------- chart ---------- */
+const ch=$('chart');
+function drawChart(){
+  const J=jumps(),W=ch.clientWidth||340,H=240,pl=40,pr=78,pt=16,pb=30;
+  ch.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const val=j=>metric==='el'?el(j):j.touch;
+  const series=['fermo','rincorsa'].map(t=>{const S=sessions(J.filter(j=>j.type===t));return {t,pts:S.map(s=>({d:s.date,v:Math.max(...s.js.map(val)),n:s.js.length}))}}).filter(s=>s.pts.length);
+  if(!series.length){ch.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Il grafico si riempie dopo il primo salto</text>`;return}
+  const all=series.flatMap(s=>s.pts),vs=all.map(p=>p.v);
+  if(metric==='touch')vs.push(reach);
+  let lo=Math.floor((Math.min(...vs)-4)/5)*5,hi=Math.ceil((Math.max(...vs)+4)/5)*5;if(hi-lo<20){hi=lo+20}
+  const ts=all.map(p=>pd(p.d).getTime()),t0=Math.min(...ts),t1=Math.max(...ts);
+  const x=d=>t1===t0?pl+(W-pl-pr)/2:pl+(pd(d).getTime()-t0)/(t1-t0)*(W-pl-pr);
+  const y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const stp=(hi-lo)>60?20:(hi-lo)>30?10:5;
+  let o='';
+  for(let v=lo;v<=hi;v+=stp)o+=`<line x1="${pl}" x2="${W-pr+10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${metric==='el'?v:m(v)}</text>`;
+  if(metric==='touch')o+=`<line x1="${pl}" x2="${W-pr+10}" y1="${y(reach)}" y2="${y(reach)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${W-pr+14}" y="${y(reach)+4}">da fermo</text>`;
+  const labs=[ ];
+  for(const s of series){
+    const col=TC[s.t],ps=s.pts.map(p=>[x(p.d),y(p.v)]);
+    const d='M'+ps.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+    if(ps.length>1)o+=`<path class="area" d="${d}L${ps[ps.length-1][0]} ${H-pb}L${ps[0][0]} ${H-pb}Z" fill="${col}" fill-opacity=".1"/>`;
+    o+=`<path class="ln" pathLength="1" d="${d}" stroke="${col}"/>`;
+    s.pts.forEach((p,i)=>o+=`<circle class="pt" cx="${ps[i][0]}" cy="${ps[i][1]}" r="6" fill="var(--surf)" stroke="${col}" stroke-width="3" data-tip="${esc(TN[s.t]+'|'+p.d+'|'+p.v+'|'+p.n)}"/>`);
+    const lp=ps[ps.length-1],lv=s.pts[s.pts.length-1].v;labs.push({y:lp[1],x:lp[0],t:`${s.t==='fermo'?'Fermo':'Rincorsa'} ${metric==='el'?lv+' cm':m(lv)}`,col});
+  }
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+  for(const l of labs)o+=`<text class="tl" x="${l.x+10}" y="${l.y+4}" style="fill:${l.col}">${esc(l.t)}</text>`;
+  const fx=[...new Set(all.map(p=>p.d))].sort();
+  const pick=fx.length<=4?fx:[fx[0],fx[Math.floor(fx.length/2)],fx[fx.length-1]];
+  for(const d of pick)o+=`<text x="${x(d)}" y="${H-8}" text-anchor="middle">${fmtD(d)}</text>`;
+  ch.innerHTML=o;
+}
+const ro=new ResizeObserver(()=>drawChart());ro.observe(ch);
+ch.addEventListener('click',e=>{const c=e.target.closest('.pt');if(!c)return;ch.querySelectorAll('.pt').forEach(z=>z.setAttribute('r',6));c.setAttribute('r',9);const [t,d,v,n]=c.dataset.tip.split('|');$('tip').innerHTML=`<b>${esc(t)} · ${esc(pd(d).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long'}))}</b> — ${metric==='el'?esc(v)+' cm di elevazione':esc(m(+v))+' m toccati'} (${esc(n)} ${n==='1'?'tentativo':'tentativi'})`});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll('[data-m]').forEach(z=>z.classList.toggle('on',z===b));$('tip').textContent='Tocca un punto per i dettagli.';drawChart()});
+
+/* ---------- sheet ---------- */
+const sheet=$('sheet'),back=$('back');
+function bestTouch(){const J=jumps();return J.length?Math.max(...J.map(j=>j.touch)):0}
+function openSheet(keep){
+  if(!keep){$('jdate').value=today();$('jreach').value=m(reach);const J=jumps(),last=J.length?J.reduce((a,b)=>b.ts>a.ts?b:a):null;setTouch(last?last.touch:reach+25);$('jnote').value=''}
+  else setTouch(parseH($('touch').value)||reach+25);
+  sheet.classList.add('open');back.classList.add('open');document.body.style.overflow='hidden';
+  setTimeout(()=>{try{$('touch').focus({preventScroll:true});$('touch').select()}catch(e){}},320);
+}
+function closeSheet(){sheet.classList.remove('open');back.classList.remove('open');document.body.style.overflow=''}
+function curReach(){const r=parseH($('jreach').value);return r>=120&&r<=320?r:reach}
+function setTouch(cm,fromInput){
+  if(!isFinite(cm))cm=reach;
+  if(!fromInput)$('touch').value=m(cm);
+  $('touchR').value=cm;
+  const r=curReach(),e=cm-r,b=bestTouch();
+  $('elv').textContent=e;
+  const lo=r-10,hi=Math.max(r+90,b+10),f=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  $('gFill').style.height=f(cm)+'%';
+  const gr=$('gRec');if(b){gr.style.display='';gr.style.bottom=f(b)+'%'}else gr.style.display='none';
+  $('warn').textContent=!(cm>=150&&cm<=400)?'Inserisci un\'altezza tra 1,50 e 4,00 m (es. 2,45).':e<0?'Hai toccato meno dell\'altezza da fermo: controlla i valori.':e>120?'Elevazione oltre 120 cm: controlla il valore.':(b&&cm>b?'Nuovo record di tocco!':'');
+  $('warn').style.color=b&&cm>b&&e>=0&&e<=120?'var(--A)':'';
+}
+$('touch').addEventListener('input',()=>setTouch(parseH($('touch').value),true));
+$('touch').addEventListener('blur',()=>{const v=parseH($('touch').value);if(isFinite(v))$('touch').value=m(v)});
+$('touchR').addEventListener('input',()=>setTouch(+$('touchR').value));
+$('jreach').addEventListener('input',()=>setTouch(parseH($('touch').value),true));
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setTouch((parseH($('touch').value)||reach)+ +b.dataset.d));
+$('typ').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;type=b.dataset.t;$('typ').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))});
+$('addBtn').onclick=()=>openSheet();$('xBtn').onclick=closeSheet;back.onclick=closeSheet;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('reachBtn').onclick=()=>{openSheet();setTimeout(()=>{$('jreach').focus();$('jreach').select()},340)};
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=parseH($('touch').value),r=curReach(),ev=t-r;
+  if(!(t>=150&&t<=400)||ev<0||ev>120){setTouch(t,true);$('touch').focus();return}
+  const prevBest=bestTouch(),prevBestEl=jumps().reduce((a,j)=>Math.max(a,el(j)),-1);
+  const now=Date.now(),date=$('jdate').value||today();
+  const j={id:'j'+now,date,ts:now,touch:t,reach:r,type,note:$('jnote').value.trim().slice(0,300)};
+  reach=r;LS.set('vt.reach',r);
+  local.push(j);LS.set('vt.jumps',local);
+  if(DB)DB.doc(`data/users/${UID}/${j.id}`).set(j).catch(()=>{});
+  closeSheet();render();
+  const rec=t>prevBest||ev>prevBestEl;
+  toast(rec&&jumps().length>1?`Nuovo record! ${m(t)} m · +${ev} cm`:`Salvato: ${m(t)} m · elevazione ${ev} cm`,rec&&jumps().length>1);
+  if(rec&&jumps().length>1)burst();
+  $('jnote').value='';
+});
+
+/* ---------- toast / burst ---------- */
+let tt;
+function toast(txt,rec){const T=$('toast');$('toastT').textContent=txt;T.classList.toggle('rec',!!rec);T.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T.classList.remove('on'),5000)}
+$('toastB').onclick=()=>{$('toast').classList.remove('on');openSheet(true)};
+function burst(){
+  if(RM.matches)return;const B=$('burst'),cols=['#ff6a2b','#ffcf1f','#e8336f','#1b3fe0','#ffffff'];
+  B.innerHTML=Array.from({length:46},(_,i)=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*220;return `<i style="left:50%;top:38%;background:${cols[i%5]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+120}px;--r:${Math.random()*720-360}deg;animation-delay:${Math.random()*.12}s"></i>`}).join('');
+  setTimeout(()=>B.innerHTML='',1600);
+}
+
+/* ---------- delete ---------- */
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o){openSheet();return}
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Elimina?';setTimeout(()=>{if(b.isConnected&&b.classList.contains('sure'))render()},3500);return}
+  const id=b.dataset.del;local=local.filter(j=>j.id!==id);LS.set('vt.jumps',local);if(remote)remote=remote.filter(j=>j.id!==id);
+  if(DB)DB.doc(`data/users/${UID}/${id}`).delete().catch(()=>{});
+  render();
+});
+
+/* ---------- db ---------- */
+const syncT=$('sync');
+const lt=setTimeout(()=>{if(!DB)syncT.textContent='Salti salvati su questo dispositivo.'},10000);
+(async()=>{try{
+  const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');
+  if(!db||!u){clearTimeout(lt);syncT.textContent='Salti salvati su questo dispositivo.';return}
+  UID=await u.id();if(!UID)return;DB=db;
+  db.collection('data/users/'+UID).onSnapshot(s=>{
+    clearTimeout(lt);
+    remote=s.docs.map(d=>d.data()).filter(j=>j&&j.id&&j.touch);
+    if(!synced&&!s.metadata?.fromCache){synced=true;const ids=new Set(remote.map(j=>j.id));for(const j of local)if(!ids.has(j.id))db.doc(`data/users/${UID}/${j.id}`).set(j).catch(()=>{})}
+    syncT.textContent='Salti salvati nel tuo account, anche sugli altri dispositivi.';
+    if(!LS.get('vt.reach',0)&&remote.length){reach=remote.reduce((a,b)=>b.ts>a.ts?b:a).reach||reach}
+    render();
+  },()=>{syncT.textContent='Salti salvati su questo dispositivo.'});
+}catch(e){syncT.textContent='Salti salvati su questo dispositivo.'}})();
+
+render();
+requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
